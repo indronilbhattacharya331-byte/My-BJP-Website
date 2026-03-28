@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <title>BJP সদস্যপদ নিবন্ধন</title>
+    <style>
+        body { font-family: 'Hind Siliguri', sans-serif; background-color: #f7f7f7; margin: 0; padding: 20px; }
+        header { background-color: #FF9933; color: white; padding: 15px; text-align: center; border-bottom: 5px solid #138808; }
+        .container { max-width: 600px; background: white; margin: 20px auto; padding: 30px; border-radius: 10px; box-shadow: 0px 4px 15px rgba(0,0,0,0.2); }
+        h2 { color: #FF9933; text-align: center; }
+        label { font-weight: bold; display: block; margin-top: 15px; color: #333; }
+        input, textarea { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        .btn-submit { width: 100%; background-color: #FF9933; color: white; border: none; padding: 15px; margin-top: 20px; font-size: 18px; cursor: pointer; border-radius: 5px; font-weight: bold; }
+        .btn-submit:hover { background-color: #e68a00; }
+        
+        /* Admin Section */
+        .admin-section { margin-top: 40px; border-top: 2px dashed #ccc; padding-top: 20px; }
+        .btn-admin { background-color: #138808; color: white; border: none; padding: 10px 20px; cursor: pointer; border-radius: 5px; }
+        #adminPanel { display: none; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>ভারতীয় জনতা পার্টি (BJP)</h1>
+    <p>সদস্যপদ অভিযান ২০২৬</p>
+</header>
+
+<div class="container">
+    <h2>সদস্য নিবন্ধন ফর্ম</h2>
+    <form id="regForm">
+        <label>সম্পূর্ণ নাম (Full Name):</label>
+        <input type="text" id="name" required placeholder="আপনার নাম লিখুন">
+
+        <label>বয়স (Age):</label>
+        <input type="number" id="age" required placeholder="আপনার বয়স">
+
+        <label>ঠিকানা (Address):</label>
+        <textarea id="address" rows="3" required placeholder="গ্রাম/শহর, জেলা, পিন কোড"></textarea>
+
+        <label>ই-মেল (E-mail):</label>
+        <input type="email" id="email" required placeholder="example@mail.com">
+
+        <label>মোবাইল নম্বর (Mobile No):</label>
+        <input type="tel" id="mobile" required placeholder="আপনার ১০ সংখ্যার নম্বর">
+
+        <button type="button" class="btn-submit" onclick="registerMember()">সদস্য হিসেবে যোগ দিন</button>
+    </form>
+
+    <div class="admin-section">
+        <button class="btn-admin" onclick="showAdmin()">Admin Login (শুধুমাত্র অ্যাডমিনের জন্য)</button>
+        
+        <div id="adminPanel">
+            <h3>সদস্য তালিকা (Admin View)</h3>
+            <table id="memberTable">
+                <thead>
+                    <tr>
+                        <th>নাম</th>
+                        <th>বয়স</th>
+                        <th>ঠিকানা</th>
+                        <th>ইমেল</th>
+                        <th>মোবাইল</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+            <br>
+            <button class="btn-admin" style="background-color: #007bff;" onclick="downloadExcel()">Excel ফাইল ডাউনলোড করুন</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let memberList = [];
+
+    function registerMember() {
+        const member = {
+            name: document.getElementById('name').value,
+            age: document.getElementById('age').value,
+            address: document.getElementById('address').value,
+            email: document.getElementById('email').value,
+            mobile: document.getElementById('mobile').value
+        };
+
+        if(member.name && member.age && member.address && member.email && member.mobile) {
+            memberList.push(member);
+            alert("ধন্যবাদ! " + member.name + ", আপনার রেজিস্ট্রেশন সফল হয়েছে।");
+            document.getElementById('regForm').reset();
+            updateTable();
+        } else {
+            alert("দয়া করে সব ঘর পূরণ করুন।");
+        }
+    }
+
+    function updateTable() {
+        const tbody = document.querySelector('#memberTable tbody');
+        tbody.innerHTML = "";
+        memberList.forEach(m => {
+            let row = `<tr><td>${m.name}</td><td>${m.age}</td><td>${m.address}</td><td>${m.email}</td><td>${m.mobile}</td></tr>`;
+            tbody.innerHTML += row;
+        });
+    }
+
+    function showAdmin() {
+        let password = prompt("অ্যাডমিন পাসওয়ার্ড দিন:");
+        if(password === "bjp123") { // এই পাসওয়ার্ডটি আপনি পরিবর্তন করতে পারেন
+            document.getElementById('adminPanel').style.display = "block";
+        } else {
+            alert("ভুল পাসওয়ার্ড!");
+        }
+    }
+
+    function downloadExcel() {
+        let csvContent = "data:text/csv;charset=utf-8,Name,Age,Address,Email,Mobile\n";
+        memberList.forEach(m => {
+            csvContent += `${m.name},${m.age},${m.address},${m.email},${m.mobile}\n`;
+        });
+
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "bjp_members_list.csv");
+        document.body.appendChild(link);
+        link.click();
+    }
+</script>
+
+</body>
+</html>
